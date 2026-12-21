@@ -142,30 +142,208 @@ inline VerifyResult verify_permutations(int n) {
     return res;
 }
 
+
+
+// ---------------------------------------------------------------------------
+// Phan B: bo so chuan (oracle) - kiem tra bang cach lam HOAN TOAN KHAC voi bo sinh
+// ---------------------------------------------------------------------------
+
+// To hop: moi to hop cua {0..n-1} ung voi mot mat na n bit, phan tu x nam o bit (n-1-x).
+// Khi do thu tu tu dien cua to hop chinh la thu tu GIAM DAN cua mat na.
+inline VerifyResult verify_comb_oracle(int n, int k) {
+    VerifyResult res;
+    if (n < 0 || n > 28) {
+        res.ok = false;
+        res.message = "n ngoai khoang kiem tra (0..28)";
+        return res;
+    }
+    LexCombinations g(n, k);
+    for (long long m = (1LL << n) - 1; m >= 0; --m) {
+        if (std::popcount(static_cast<std::uint64_t>(m)) != k) continue;
+        std::vector<int> expect;
+        for (int x = 0; x < n; ++x)
+            if ((m >> (n - 1 - x)) & 1LL) expect.push_back(x);
+        if (!g.next() || g.current() != expect) {
+            res.ok = false;
+            res.message = "khac bo so chuan (duyet mat na)";
+            return res;
+        }
+        ++res.count;
+    }
+    if (g.next()) {  // bo so chuan het roi ma bo sinh van con phan tu
+        res.ok = false;
+        res.message = "bo sinh sinh thua phan tu";
+    }
+    return res;
+}
+
+// Tap con Gray: cach tang dan (dao tung bit) phai cho cung ket qua voi cong thuc i ^ (i >> 1).
+inline VerifyResult verify_gray_formula(int n) {
+    VerifyResult res;
+    if (n < 0 || n > 28) {
+        res.ok = false;
+        res.message = "n ngoai khoang kiem tra (0..28)";
+        return res;
+    }
+    GraySubsets g(n);
+    for (std::uint64_t i = 0; i < (1ULL << n); ++i) {
+        if (!g.next() || g.current() != (i ^ (i >> 1))) {
+            res.ok = false;
+            res.message = "khac cong thuc i ^ (i >> 1) tai i=" + std::to_string(i);
+            return res;
+        }
+        ++res.count;
+    }
+    if (g.next()) {
+        res.ok = false;
+        res.message = "bo sinh sinh thua phan tu";
+    }
+    return res;
+}
+
+// Hoan vi cua day co phan tu trung: doi chieu tung buoc voi std::next_permutation
+// va kiem tra tong so = n! / (m1! * m2! * ...) (m_i la so lan lap cua tung gia tri).
+inline VerifyResult verify_multiset(std::vector<int> v) {
+    VerifyResult res;
+    std::sort(v.begin(), v.end());
+    std::uint64_t expected = factorial(static_cast<int>(v.size()));
+    for (size_t i = 0; i < v.size();) {
+        size_t j = i;
+        while (j < v.size() && v[j] == v[i]) ++j;
+        expected /= factorial(static_cast<int>(j - i));
+        i = j;
+    }
+    Permutations g(v);
+    std::vector<int> ref = v;
+    bool first = true;
+    while (g.next()) {
+        if (!first) std::next_permutation(ref.begin(), ref.end());
+        first = false;
+        if (g.current() != ref) {
+            res.ok = false;
+            res.message = "khac ket qua std::next_permutation";
+            return res;
+        }
+        ++res.count;
+    }
+    if (std::next_permutation(ref.begin(), ref.end())) {  // ref phai da la hoan vi lon nhat
+        res.ok = false;
+        res.message = "bo sinh dung som";
+    } else if (res.count != expected) {
+        res.ok = false;
+        res.message = "sai so luong: " + std::to_string(res.count) + " != " + std::to_string(expected);
+    }
+    return res;
+}
+
+// Gom ket qua nhieu lan kiem tra thanh MOT dong tom tat de in cho gon.
+struct Group {
+    std::string name;
+    int checks = 0;
+    std::uint64_t items = 0;
+    bool ok = true;
+    std::string error;  // thong tin loi dau tien (neu co)
+
+    explicit Group(std::string n) : name(std::move(n)) {}
+
+    void add(const std::string& label, const VerifyResult& r) {
+        ++checks;
+        items += r.count;
+        if (!r.ok && ok) {
+            ok = false;
+            error = label + ": " + r.message;
+        }
+    }
+
+    void print(std::ostream& os) const {
+        os << (ok ? "[PASS] " : "[FAIL] ") << name << "  (" << checks << " bo kiem tra, " << items << " phan tu)";
+        if (!ok) os << "  -> " << error;
+        os << "\n";
+    }
+};
+
 // Chay toan bo bo kiem tra, in ket qua, tra ve true neu tat ca deu dat.
 inline bool verify_all(std::ostream& os = std::cout) {
     bool all_ok = true;
-    auto report = [&](const std::string& name, const VerifyResult& r) {
-        os << (r.ok ? "[PASS] " : "[FAIL] ") << name << "  (" << r.count << " phan tu)";
-        if (!r.ok) os << "  -> " << r.message;
-        os << "\n";
-        all_ok = all_ok && r.ok;
+   auto finish = [&](const Group& g) {
+        g.print(os);
+        all_ok = all_ok && g.ok;
     };
-    for (int n = 0; n <= 12; ++n)
-        for (int k = 0; k <= n; ++k)
-            if (!verify_combinations(n, k).ok) report("to hop n=" + std::to_string(n) + " k=" + std::to_string(k), verify_combinations(n, k));
-    report("to hop tat ca n<=12, k<=n (da kiem tra, chi in loi)", VerifyResult{all_ok, "", 0});
-    report("to hop C(20,10)", verify_combinations(20, 10));
-    report("to hop C(25,12)", verify_combinations(25, 12));
-    for (int n = 0; n <= 20; ++n)
-        if (!verify_gray(n).ok) report("tap con Gray n=" + std::to_string(n), verify_gray(n));
-    report("tap con Gray n=0..20 (chi in loi)", VerifyResult{all_ok, "", 0});
-    report("tap con Gray n=24", verify_gray(24));
-    for (int n = 0; n <= 9; ++n)
-        if (!verify_permutations(n).ok) report("hoan vi n=" + std::to_string(n), verify_permutations(n));
-    report("hoan vi n=0..9 (chi in loi)", VerifyResult{all_ok, "", 0});
-    report("hoan vi n=10", verify_permutations(10));
-    report("hoan vi n=11", verify_permutations(11));
+      auto cmb = [](int n, int k) { return "C(" + std::to_string(n) + "," + std::to_string(k) + ")"; };
+
+    // ---- To hop ----
+    {
+        Group g("to hop n<=12, moi k");
+        for (int n = 0; n <= 12; ++n)
+            for (int k = 0; k <= n; ++k) g.add(cmb(n, k), verify_combinations(n, k));
+        finish(g);
+    }
+    {
+        Group g("to hop doi chieu oracle n<=14, moi k");
+        for (int n = 0; n <= 14; ++n)
+            for (int k = 0; k <= n; ++k) g.add(cmb(n, k), verify_comb_oracle(n, k));
+        finish(g);
+    }
+    {
+        Group g("to hop bien (k>n, k=0, n=0)");
+        g.add(cmb(3, 5), verify_combinations(3, 5));
+        g.add(cmb(3, 5) + " oracle", verify_comb_oracle(3, 5));
+        g.add(cmb(0, 0), verify_combinations(0, 0));
+        g.add(cmb(7, 0), verify_combinations(7, 0));
+        g.add(cmb(7, 7), verify_combinations(7, 7));
+        finish(g);
+    }
+    {
+        Group g("to hop quy mo lon C(20,10), C(25,12) (kem oracle)");
+        g.add(cmb(20, 10), verify_combinations(20, 10));
+        g.add(cmb(20, 10) + " oracle", verify_comb_oracle(20, 10));
+        g.add(cmb(25, 12), verify_combinations(25, 12));
+        g.add(cmb(25, 12) + " oracle", verify_comb_oracle(25, 12));
+        finish(g);
+    }
+
+    // ---- Tap con Gray ----
+    {
+        Group g("tap con Gray n<=20 (tinh chat)");
+        for (int n = 0; n <= 20; ++n) g.add("n=" + std::to_string(n), verify_gray(n));
+        finish(g);
+    }
+    {
+        Group g("tap con Gray n<=20 (doi chieu cong thuc)");
+        for (int n = 0; n <= 20; ++n) g.add("n=" + std::to_string(n), verify_gray_formula(n));
+        finish(g);
+    }
+    {
+        Group g("tap con Gray quy mo lon n=24");
+        g.add("n=24", verify_gray(24));
+        g.add("n=24 cong thuc", verify_gray_formula(24));
+        finish(g);
+    }
+
+    // ---- Hoan vi ----
+    {
+        Group g("hoan vi n<=9");
+        for (int n = 0; n <= 9; ++n) g.add("n=" + std::to_string(n), verify_permutations(n));
+        finish(g);
+    }
+    {
+        Group g("hoan vi quy mo lon n=10, 11");
+        g.add("n=10", verify_permutations(10));
+        g.add("n=11", verify_permutations(11));
+        finish(g);
+    }
+    {
+        Group g("hoan vi day co phan tu trung");
+        const std::vector<std::vector<int>> cases = {
+            {}, {5}, {7, 7, 7}, {1, 1, 2}, {1, 1, 2, 2, 3}, {1, 2, 2, 3, 3, 3}, {0, 0, 0, 1, 1, 1}};
+        for (const auto& c : cases) {
+            std::string label = "{";
+            for (size_t i = 0; i < c.size(); ++i) label += (i ? "," : "") + std::to_string(c[i]);
+            label += "}";
+            g.add(label, verify_multiset(c));
+        }
+        finish(g);
+    }
     return all_ok;
 }
 
