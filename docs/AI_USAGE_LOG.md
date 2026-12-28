@@ -29,6 +29,16 @@
 | 5 | Nhờ hướng dẫn viết chương trình benchmark | Khung hướng dẫn viết chương trình benchmark; | Viết và chạy bench trên máy, đối chiếu số phép toán với bảng đáp án |
 | 6 | Nhờ gợi ý chọn tính chất cho phần nghiên cứu (yêu cầu 4) | Gợi ý hoán vị plain changes (mục 7.2.1.2 theo tài liệu thứ cấp); chương trình plain_changes.cpp kiểm tra tính chất đổi chỗ hai phần tử kề nhau với n = 1 đến 9 | Em đọc sách và em chạy chương trình trên máy em |
 
+## TUẦN 3
+
+| STT | Em hỏi AI | AI trả lời / tạo ra | Em đã làm gì với kết quả |
+|---|---|---|---|
+| 1 | Nhờ hướng dẫn từng bước làm hết tuần 3 | Kế hoạch tuần 3 (tách phép toán, lý giải bằng toán, nghiên cứu, ứng dụng); hướng dẫn chi tiết để làm | Đọc và làm theo kế hoạch|
+| 2 | Phần phân tích chi phí: tách đếm từng loại phép toán của hoán vị và tổ hợp, suy ra công thức chi phí | Công thức chính xác cho chi phí hoán vị (giới hạn 1,5(e - 2) + cosh(1)) và tổ hợp (1 + 2k/(n - k + 1) - (k + 1)/C(n,k)); hướng dẫn viết theory_check.cpp | Em đọc từng bước suy luận và hướng dẫn; viết, chạy theory_check |
+| 3 | Phần nghiên cứu plain changes: tái hiện tính chất và so sánh chi phí với Algorithm L | hướng dẫn plain_changes.cpp bản mở rộng (kiểm tra tính chất, đếm chi phí) | Em làm theo hướng dẫn để viết và chạy chương trình |
+| 4 | Phần ứng dụng: chọn tập con tối ưu (cái túi 0/1) bằng duyệt mã Gray trong ngân sách thời gian cố định | hướng dẫn viết chương trình knapsack_gray.cpp (Gray và cách duyệt thông thường, đối chiếu quy hoạch động) và mẫu APPLICATION.md | Em làm theo hướng dẫn, chạy chương trình và viết APPLICATION.md theo mẫu |
+| 5 | Nhờ hướng dẫn soạn báo cáo tuần 3 và khai báo AI chỉnh chu | hướng dẫn viết báo cáo sao cho chỉnh chu | Đọc hướng dẫn và viết hoàn thành báo cáo |
+
 ## Phần do em tự thực hiện
 
 **Tuần 1**
@@ -46,3 +56,9 @@
 - Đọc tài liệu TAOCP
 - Hoàn thiện báo cáo.
 - Đưa kết quả tuần 2 lên GitHub và gắn tag báo cáo.
+
+**Tuần 3**
+- Viết và chạy toàn bộ chương trình mới (theory_check, plain_changes, knapsack_gray) trên máy; số liệu trong báo cáo lấy từ lần chạy của em.
+- Đọc tài liệu cho phần nghiên cứu.
+- Viế các nhận xét và hoàn thiện báo cáo.
+- Đưa kết quả lên GitHub và gắn tag báo cáo tuần 3.
