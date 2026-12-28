@@ -7,14 +7,16 @@ Tham khảo: TAOCP Vol. 4A, mục 7.2.1 (Generating all tuples / permutations / 
 
 | Đường dẫn | Nội dung |
 |---|---|
-| include/combgen.hpp | Ba bộ sinh: tổ hợp thứ tự từ điển, tập con mã Gray, hoán vị Algorithm L |
+| include/combgen.hpp | Ba bộ sinh: tổ hợp thứ tự từ điển, tập con mã Gray, hoán vị Algorithm L; bộ đếm phép toán chi tiết |
 | include/verify.hpp | Các hàm kiểm tra: tính chất, bộ so chuẩn độc lập (oracle), verify_all |
 | src/main.cpp | Chương trình dòng lệnh (CLI) |
 | tests/test_all.cpp | Chương trình kiểm thử: ví dụ hand-trace, edge case, quy mô lớn |
-| bench/bench.cpp | Đo chi phí mỗi phần tử, ghi CSV và vẽ biểu đồ HTML |
+| bench/bench.cpp | Đo chi phí mỗi phần tử (đếm phép toán và đo thời gian), ghi CSV và vẽ biểu đồ HTML |
+| bench/theory_check.cpp | Đối chiếu công thức chi phí với số phép toán đo được |
 | research/plain_changes.cpp | Phần nghiên cứu: hoán vị plain changes |
-| results/ | Kết quả đo (CSV, HTML, ảnh biểu đồ) |
-| docs/ | Chứng minh, báo cáo từng tuần, nhật ký dùng AI |
+| app/knapsack_gray.cpp | Ứng dụng: chọn tập con tối ưu (cái túi 0/1) bằng cách duyệt mã Gray |
+| results/ | Kết quả đo: CSV, biểu đồ, theory_check.txt, application.csv |
+| docs/ | Chứng minh, phân tích độ phức tạp, ghi chú nghiên cứu, mô tả ứng dụng, báo cáo từng tuần, nhật ký dùng AI |
 
 ## Yêu cầu môi trường
 
@@ -27,8 +29,11 @@ g++ -std=c++20 -O2 -Wall -Wextra -Iinclude tests/test_all.cpp -o test_all.exe
 g++ -std=c++20 -O2 -DCOMBGEN_STATS -Iinclude src/main.cpp -o combgen.exe
 g++ -std=c++20 -O2 -DCOMBGEN_STATS -Iinclude bench/bench.cpp -o bench_ops.exe
 g++ -std=c++20 -O2 -Iinclude bench/bench.cpp -o bench_time.exe
+g++ -std=c++20 -O2 -Iinclude bench/theory_check.cpp -o theory_check.exe
 g++ -std=c++20 -O2 -Wall -Wextra research/plain_changes.cpp -o plain_changes.exe
+g++ -std=c++20 -O2 -Iinclude app/knapsack_gray.cpp -o knapsack_gray.exe
 ```
+
 
 ## Chạy
 
@@ -54,9 +59,23 @@ g++ -std=c++20 -O2 -Wall -Wextra research/plain_changes.cpp -o plain_changes.exe
 
 **Benchmark đầy đủ** (tự tạo thư mục results):
 ```powershell
-.\bench_ops.exe results     # ops.csv và charts_ops.html (biểu đồ 1, 2)
-.\bench_time.exe results    # time.csv và chart_time.html (biểu đồ 3)
-.\plain_changes.exe         # kiểm tra tính chất plain changes với n = 1..9
+.\bench_ops.exe results     # ops.csv 
+.\bench_time.exe results    # time.csv 
+```
+
+**Đối chiếu công thức chi phí với số đo** (kết thúc bằng "TAT CA KHOP CONG THUC (tung don vi)"):
+```powershell
+.\theory_check.exe results  # in ra màn hình và ghi results/theory_check.txt
+```
+
+**Nghiên cứu plain changes** (kiểm tra tính chất với n = 1..9, 9 dòng PASS):
+```powershell
+.\plain_changes.exe
+```
+
+**Ứng dụng: duyệt mã Gray trong ngân sách thời gian cố định** (tham số 1 là số giây của mỗi lần chạy):
+```powershell
+.\knapsack_gray.exe 2 results   # ghi results/application.csv
 ```
 
 ## Quy ước
@@ -69,4 +88,5 @@ g++ -std=c++20 -O2 -Wall -Wextra research/plain_changes.cpp -o plain_changes.exe
 
 - Tuần 1: ba bộ sinh, bộ kiểm tra, CLI (docs/WEEK1_REPORT.md)
 - Tuần 2: chứng minh bất biến, kiểm tra độc lập, benchmark (docs/WEEK2_REPORT.md)
-- Kế hoạch: tuần 3 phân tích sâu, nghiên cứu, ứng dụng; tuần 4 CMake, mở rộng CLI, nâng cấp, báo cáo cuối
+- Tuần 3: phân tích chi phí bằng công thức, nghiên cứu plain changes, ứng dụng (docs/WEEK3_REPORT.md)
+- Kế hoạch tuần 4: CMake, mở rộng CLI, nâng cấp, báo cáo cuối
