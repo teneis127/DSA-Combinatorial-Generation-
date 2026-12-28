@@ -8,6 +8,16 @@
 #include <numeric>
 #include <vector>
 
+
+// Bo dem phep toan co the bat/tat luc bien dich:
+//   - Dinh nghia COMBGEN_STATS (g++ -DCOMBGEN_STATS) -> dem phep toan, dung de do so phep toan.
+//   - Khong dinh nghia -> khong dem gi, dung de do thoi gian cho sach (khong bi nhieu).
+#ifdef COMBGEN_STATS
+#define CG_COUNT(field) (++stats_.field)
+#else
+#define CG_COUNT(field) ((void)0)
+#endif
+
 namespace combgen {
 
 // Bo dem phep toan: dung de do chi phi moi phan tu (yeu cau 3 cua de tai).
@@ -15,6 +25,16 @@ struct Stats {
     std::uint64_t items = 0;  // so phan tu da sinh
     std::uint64_t steps = 0;  // so lan so sanh / gan khi tim vi tri va cap nhat
     std::uint64_t swaps = 0;  // so lan hoan doi (chi dung cho hoan vi)
+    // ---- Chi tiet (tuan 3), chi duoc dem khi bat COMBGEN_STATS ----
+    // Hoan vi Algorithm L: steps = scan_j + scan_l, swaps = swaps_jl + swaps_rev
+    std::uint64_t scan_j = 0;     // so lan lui chi so khi tim j
+    std::uint64_t scan_l = 0;     // so lan lui chi so khi tim l
+    std::uint64_t swaps_jl = 0;   // hoan doi a[j] voi a[l] (dung 1 lan moi buoc)
+    std::uint64_t swaps_rev = 0;  // hoan doi trong luc dao doan duoi
+    // To hop: steps = comb_scan + comb_inc + comb_fill
+    std::uint64_t comb_scan = 0;  // so lan lui chi so khi tim vi tri phai nhat con tang duoc
+    std::uint64_t comb_inc = 0;   // so lan tang c[i] (dung 1 lan moi buoc)
+    std::uint64_t comb_fill = 0;  // so lan gan lai phan duoi
 };
 
 // ---------------------------------------------------------------------------
@@ -39,25 +59,28 @@ public:
         if (done_) return false;
         if (!started_) {
             started_ = true;
-            ++stats_.items;
+            CG_COUNT(items);
             return true;
         }
         int i = k_ - 1;
         while (i >= 0 && c_[i] == n_ - k_ + i) {  // vi tri da dat toi da
             --i;
-            ++stats_.steps;
+            CG_COUNT(steps);
+            CG_COUNT(comb_scan);
         }
         if (i < 0) {
             done_ = true;
             return false;
         }
         ++c_[i];
-        ++stats_.steps;
+        CG_COUNT(steps);
+        CG_COUNT(comb_inc);
         for (int j = i + 1; j < k_; ++j) {
             c_[j] = c_[j - 1] + 1;
-            ++stats_.steps;
+            CG_COUNT(steps);
+            CG_COUNT(comb_fill);
         }
-        ++stats_.items;
+        CG_COUNT(items);
         return true;
     }
 
@@ -95,7 +118,7 @@ public:
         if (done_) return false;
         if (!started_) {
             started_ = true;
-            ++stats_.items;
+            CG_COUNT(items);
             return true;
         }
         ++idx_;
@@ -105,8 +128,8 @@ public:
         }
         flipped_ = std::countr_zero(idx_);  // bit can dao
         mask_ ^= (1ULL << flipped_);
-        ++stats_.steps;
-        ++stats_.items;
+        CG_COUNT(steps);
+        CG_COUNT(items);
         return true;
     }
 
@@ -152,14 +175,15 @@ public:
         if (done_) return false;
         if (!started_) {
             started_ = true;
-            ++stats_.items;
+            CG_COUNT(items);
             return true;
         }
         const int n = static_cast<int>(a_.size());
         int j = n - 2;
         while (j >= 0 && a_[j] >= a_[j + 1]) {
             --j;
-            ++stats_.steps;
+            CG_COUNT(steps);
+            CG_COUNT(scan_j);
         }
         if (j < 0) {
             done_ = true;
@@ -168,15 +192,18 @@ public:
         int l = n - 1;
         while (a_[j] >= a_[l]) {
             --l;
-            ++stats_.steps;
+            CG_COUNT(steps);
+            CG_COUNT(scan_l);
         }
         std::swap(a_[j], a_[l]);
-        ++stats_.swaps;
+        CG_COUNT(swaps);
+        CG_COUNT(swaps_jl);
         for (int lo = j + 1, hi = n - 1; lo < hi; ++lo, --hi) {
             std::swap(a_[lo], a_[hi]);
-            ++stats_.swaps;
+            CG_COUNT(swaps);
+            CG_COUNT(swaps_rev);
         }
-        ++stats_.items;
+        CG_COUNT(items);
         return true;
     }
 
