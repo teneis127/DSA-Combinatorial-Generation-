@@ -1,0 +1,38 @@
+=== TO HOP (LexCombinations): so do duoc vs cong thuc ===
+  n   k       items     scan(do)   scan(c.thuc)    inc(do)  fill(do)    avg(do)  avg(c.thuc)
+  (cot OK/SAI: so sanh tung bo dem voi cong thuc)
+  4   2           6             4             4   OK           5   OK           2   OK    1.83333    1.83333
+ 10   5         252           210           210   OK         251   OK         205   OK    2.64286    2.64286
+ 24   1          24             1             1   OK          23   OK           0   OK    1.00000    1.00000
+ 24   6      134596         42504         42504   OK      134595   OK       42498   OK    1.63153    1.63153
+ 24  12     2704156       2496144       2496144   OK     2704155   OK     2496132   OK    2.84615    2.84615
+ 24  18      134596        346104        346104   OK      134595   OK      346086   OK    6.14272    6.14272
+ 24  22         276          2024          2024   OK         275   OK        2002   OK   15.58333   15.58333
+ 24  23          24           276           276   OK          23   OK         253   OK   23.00000   23.00000
+ 25  12     5200300       4457400       4457400   OK     5200299   OK     4457388   OK    2.71428    2.71428
+ 26  13    10400600       9657700       9657700   OK    10400599   OK     9657687   OK    2.85714    2.85714
+ 30   3        4060           435           435   OK        4059   OK         432   OK    1.21330    1.21330
+ 20  19          20           190           190   OK          19   OK         171   OK   19.00000   19.00000
+
+=== HOAN VI (Algorithm L): so do duoc vs cong thuc (moi bo dem tach rieng) ===
+  n      items      scan_j(do) scan_j(c.th)   ok     scan_l(do) scan_l(c.th)   ok   swaps_jl  ok   swaps_rev swaps_rev(c.th) ok
+  3          6           4           4   OK           1           1   OK          5   OK          2           2   OK
+  4         24          17          17   OK           7           7   OK         23   OK         11          11   OK
+  5        120          86          86   OK          41          41   OK        119   OK         63          63   OK
+  6        720         517         517   OK         256         256   OK        719   OK        388         388   OK
+  7       5040        3620        3620   OK        1807        1807   OK       5039   OK       2734        2734   OK
+  8      40320       28961       28961   OK       14477       14477   OK      40319   OK      21893       21893   OK
+  9     362880      260650      260650   OK      130321      130321   OK     362879   OK     197069      197069   OK
+ 10    3628800     2606501     2606501   OK     1303246     1303246   OK    3628799   OK    1970726     1970726   OK
+ 11   39916800    28671512    28671512   OK    14335751    14335751   OK   39916799   OK   21678036    21678036   OK
+
+=== HOAN VI n = 10: ti le tung loai phep toan ===
+  tim j (scan_j)        : 0.7183 /phan tu  (27.4101 %)
+  tim l (scan_l)        : 0.3591 /phan tu  (13.7050 %)
+  doi a[j] voi a[l]     : 1.0000 /phan tu  (38.1606 %)
+  dao doan duoi         : 0.5431 /phan tu  (20.7243 %)
+  TONG                  : 2.6205 /phan tu
+  Gioi han ly thuyet khi n lon: scan_j = e-2 = 0.7183, scan_l = (e-2)/2 = 0.3591, swaps_jl = 1, swaps_rev = cosh(1)-1 = 0.5431
+  => trung binh tong -> 1.5(e-2) + cosh(1) = 2.6205
+
+TAT CA KHOP CONG THUC (tung don vi)
