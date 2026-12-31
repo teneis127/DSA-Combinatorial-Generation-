@@ -1,4 +1,4 @@
-// combgen.hpp - Ba bo sinh to hop: to hop, tap con, hoan vi
+// combgen.hpp - Cac bo sinh to hop: to hop, tap con, hoan vi (Algorithm L), hoan vi plain changes
 // Do an DSA - Combinatorial Generation (tham khao: TAOCP Vol. 4A, muc 7.2.1)
 // Bien dich voi C++20 (can <bit>).
 #pragma once
@@ -213,6 +213,65 @@ public:
 private:
     std::vector<int> first_, a_;
     bool started_ = false, done_ = false;
+    Stats stats_;
+};
+
+// ---------------------------------------------------------------------------
+// 4) Hoan vi theo "plain changes" (Steinhaus-Johnson-Trotter), tuan 4.
+//    Moi buoc doi cho DUNG hai phan tu KE NHAU (khong phai thu tu tu dien).
+//    Y tuong: moi gia tri co mot huong di (trai/phai). Moi buoc tim phan tu "di dong" lon nhat
+//    (hang xom theo huong cua no nho hon no), doi cho voi hang xom do, roi dao huong moi gia tri
+//    lon hon no. Ban cai dat nay don gian: moi buoc quet ca mang nen ton khoang n phep toan.
+// ---------------------------------------------------------------------------
+class PlainChanges {
+public:
+    explicit PlainChanges(int n) : n_(n < 0 ? 0 : n) { reset(); }
+
+    void reset() {
+        p_.resize(n_);
+        std::iota(p_.begin(), p_.end(), 0);
+        dir_.assign(n_, -1);  // huong cua tung GIA TRI (0..n-1): -1 sang trai, +1 sang phai
+        stats_ = Stats{};
+        started_ = false;
+        swapped_ = -1;
+    }
+
+    bool next() {
+        if (!started_) {
+            started_ = true;
+            CG_COUNT(items);
+            return true;
+        }
+        int best = -1;  // vi tri cua phan tu di dong lon nhat
+        for (int i = 0; i < n_; ++i) {
+            CG_COUNT(steps);
+            int nb = i + dir_[p_[i]];
+            if (nb < 0 || nb >= n_) continue;
+            if (p_[nb] < p_[i] && (best < 0 || p_[i] > p_[best])) best = i;
+        }
+        if (best < 0) return false;
+        const int v = p_[best];
+        const int nb = best + dir_[v];
+        swapped_ = std::min(best, nb);  // vi tri trai cua cap ke nhau vua doi
+        std::swap(p_[best], p_[nb]);
+        CG_COUNT(swaps);
+        for (int x = v + 1; x < n_; ++x) {
+            dir_[x] = -dir_[x];
+            CG_COUNT(steps);
+        }
+        CG_COUNT(items);
+        return true;
+    }
+
+    const std::vector<int>& current() const { return p_; }
+    int swapped_position() const { return swapped_; }  // -1 o hoan vi dau tien
+    const Stats& stats() const { return stats_; }
+
+private:
+    int n_;
+    std::vector<int> p_, dir_;
+    bool started_ = false;
+    int swapped_ = -1;
     Stats stats_;
 };
 
