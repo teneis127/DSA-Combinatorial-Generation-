@@ -39,6 +39,18 @@
 | 4 | Phần ứng dụng: chọn tập con tối ưu (cái túi 0/1) bằng duyệt mã Gray trong ngân sách thời gian cố định | hướng dẫn viết chương trình knapsack_gray.cpp (Gray và cách duyệt thông thường, đối chiếu quy hoạch động) và mẫu APPLICATION.md | Em làm theo hướng dẫn, chạy chương trình và viết APPLICATION.md theo mẫu |
 | 5 | Nhờ hướng dẫn soạn báo cáo tuần 3 và khai báo AI chỉnh chu | hướng dẫn viết báo cáo sao cho chỉnh chu | Đọc hướng dẫn và viết hoàn thành báo cáo |
 
+## Tuần 4 
+
+| STT | Em hỏi AI | AI trả lời / tạo ra | Em đã làm gì với kết quả |
+|---|---|---|---|
+| 1 | Nhờ hướng dẫn từng bước làm hết tuần 4 và tạo sẵn sản phẩm tham khảo cho từng phần | Kế hoạch tuần 4 và hướng dẫn chi tiết để hoàn thành tuần 4 | Đọc xem xét và làm theo các hướng dẫn |
+| 2 | Phần nâng cấp: xếp hạng và giải mã xếp hạng cho tổ hợp, hoán vị, tập con Gray; tích hợp plain changes vào thư viện | Hướng dẫn cách để viết ranking.hpp, lớp PlainChanges, test_extra.cpp (11 kiểm tra) | Em đọc hiểu thuật toán rank/unrank, viết theo hướng dẫn; chạy test_extra thấy 11/11 |
+| 3| Phần hạ tầng: CMake và mở rộng giao diện dòng lệnh | Hướng dẫn chi tiết viết CMakeLists.txt (chín chương trình, năm kiểm thử ctest), main.cpp mới (pchanges, rank, unrank, count, multiperm, verify từng trường hợp) và cách để cài đặt | Em cài CMake và Ninja,viết và chạy cmake và ctest, thử các lệnh CLI mới và các trường hợp nhập sai |
+| 4 | So sánh thời gian Algorithm L với plain changes | hướng dẫn chi tiết viết compare_perm.cpp | Em viết và chạy trên máy em, ghi bảng số vào báo cáo, tự viết nhận xét |
+| 5 | Soạn báo cáo cuối kỳ với Self-Explanation cho từng yêu cầu và báo cáo tuần 4 | Hướng dẫn viết FINAL_REPORT.md, WEEK4_REPORT.md | Em đọc và viết hoàn thiện |
+| 6 | Chuẩn bị bảo vệ vấn đáp | kịch bản demo, câu hỏi và trả lời tóm tắt, bài tập sửa code tại chỗ | Em tập chạy kịch bản demo, tự trả lời các câu hỏi không nhìn đáp án, tập sửa code tại chỗ |
+
+
 ## Phần do em tự thực hiện
 
 **Tuần 1**
@@ -62,3 +74,11 @@
 - Đọc tài liệu cho phần nghiên cứu.
 - Viế các nhận xét và hoàn thiện báo cáo.
 - Đưa kết quả lên GitHub và gắn tag báo cáo tuần 3.
+
+**Tuần 4**
+- Viết, chạy và kiểm tra mọi chương trình mới trên máy em; số liệu trong báo cáo lấy từ lần chạy của em.
+- Tự dò tay một ví dụ rank và unrank nhỏ (ví dụ hoán vị n = 3 hoặc tổ hợp C(4,2)).
+- Viết các báo cáo
+- Luyện bảo vệ: chạy kịch bản demo và tập sửa code tại chỗ.
+- Hoàn thiện tài liệu, đưa kết quả lên GitHub và gắn tag báo cáo cuối.
+
