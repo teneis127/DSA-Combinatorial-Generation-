@@ -55,12 +55,3 @@ Da ghi results/compare_perm.csv
 
 ### 6. Sử dụng AI
 Em có dùng AI (Claude) hỗ trợ lập kế hoạch tuần 4, viết mã nguồn tham khảo (xếp hạng, plain changes trong thư viện, giao diện dòng lệnh, CMake, so sánh thời gian) và soạn báo cáo cuối, tài liệu chuẩn bị bảo vệ; khai báo chi tiết ở phần khai báo công cụ AI bên dưới và trong docs/AI_USAGE_LOG.md.
-
-
-
-
-
-# combgen - Combinatorial Generation: Permutations, Combinations, Subsets
-
-Đồ án cuối kỳ môn Data Structures and Algorithms (DASA240179E_01FIE).
-Tham khảo: TAOCP Vol. 4A, mục 7.2.1 (Generating all tuples / permutations / combinations).
